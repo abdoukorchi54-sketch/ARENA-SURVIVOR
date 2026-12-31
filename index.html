@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0910">
+<title>ARENA SURVIVOR</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23120d18'/><path d='M32 4l7 30-3 14h-8l-3-14z' fill='%23ff7a1a'/><path d='M18 46h28v5H18zM29 51h6v10h-6z' fill='%23c8892f'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="overlay"></canvas>
+<div id="loading">جارٍ تجهيز الحلبة…</div>
+
+<div id="hud">
+  <div id="player" class="panel">
+    <div id="avatar"><svg viewBox="0 0 64 64"><path d="M32 4C17 8 12 20 12 33l8 22 12 7 12-7 8-22c0-13-5-25-20-29z" fill="#2b2d38"/><path d="M32 4l5 24-5 9-5-9z" fill="#4a4d5c"/><path d="M17 31l12 6-2 5-9-5zM47 31l-12 6 2 5 9-5z" fill="#ff8a20"/><path d="M32 40v18" stroke="#ff7a1a" stroke-width="2"/></svg><b id="lvl">1</b></div>
+    <div id="bars">
+      <div class="bar hp"><i id="hpBar"></i><span id="hpText"></span></div>
+      <div class="bar xp"><i id="xpBar"></i></div>
+      <div id="money"><span>🪙 <b id="coins">0</b></span><span>★ <b id="score">0</b></span></div>
+    </div>
+  </div>
+  <div id="waveBox" class="panel"><small>الموجة</small><b id="wave">1</b><span>متبقٍ <em id="left">0</em></span></div>
+  <div id="side">
+    <div class="row"><button class="icon" data-go="pause" aria-label="إيقاف مؤقت">⏸</button><button class="icon" id="mute" data-go="mute" aria-label="كتم الصوت">🔊</button><button class="icon" data-go="full" aria-label="ملء الشاشة">⛶</button></div>
+    <canvas id="radar" width="220" height="220"></canvas>
+    <div class="panel tally">☠ <b id="kills">0</b><span>⏱ <b id="clock">0:00</b></span></div>
+  </div>
+  <div id="bossBar"><b id="bossName"></b><div class="bar boss"><i id="bossFill"></i></div></div>
+  <div id="combo"><b id="comboN">0</b><span id="comboW"></span></div>
+  <div id="bottom">
+    <div class="panel weapon"><i id="wIcon">🗡️</i><div><b id="wName">السيف</b><small id="wNext"></small></div></div>
+    <div id="slots">
+      <button class="slot" data-w="sword">🗡️<kbd>1</kbd></button><button class="slot" data-w="axe">🪓<kbd>2</kbd></button><button class="slot" data-w="bow">🏹<kbd>3</kbd></button>
+    </div>
+    <div id="skills">
+      <div class="skill" data-cd="dash">💨<kbd>Shift</kbd><small>اندفاع</small></div>
+      <div class="skill" data-cd="q">💥<kbd>Q</kbd><small>انفجار</small></div>
+      <div class="skill" data-cd="e">✨<kbd>E</kbd><small>شفاء</small></div>
+      <div class="skill" data-cd="r">☄️<kbd>R</kbd><small>الجحيم</small></div>
+    </div>
+  </div>
+  <div id="touch">
+    <div id="stickZone"></div><div id="stick"><div id="knob"></div></div>
+    <button class="tbtn atk" data-act="atk" aria-label="هجوم">⚔️</button>
+    <button class="tbtn t1" data-act="dash" data-cd="dash" aria-label="اندفاع">💨</button>
+    <button class="tbtn t2" data-act="q" data-cd="q" aria-label="انفجار">💥</button>
+    <button class="tbtn t3" data-act="e" data-cd="e" aria-label="شفاء">✨</button>
+    <button class="tbtn t4" data-act="r" data-cd="r" aria-label="مطر الجحيم">☄️</button>
+    <button class="tbtn t5" data-act="nextw" aria-label="تبديل السلاح">🔄</button>
+  </div>
+</div>
+
+<div id="banner"><b id="bTitle"></b><span id="bSub"></span></div>
+
+<section id="title" class="screen show">
+  <div class="menu">
+    <h1 dir="ltr"><span>ARENA</span><span>SURVIVOR</span></h1>
+    <p>لعبة البقاء في حلبة الوحوش</p>
+    <button class="btn main" data-go="play">PLAY <small>ابدأ اللعب</small></button>
+    <button class="btn" data-go="how">HOW TO PLAY <small>طريقة اللعب</small></button>
+    <button class="btn" data-go="settings">SETTINGS <small>الإعدادات</small></button>
+  </div>
+</section>
+
+<section id="how" class="screen dim">
+  <div class="box wide">
+    <h2>طريقة اللعب</h2>
+    <p>اصمد أمام موجات الوحوش، اجمع البلورات الزرقاء لترفع مستواك، واختر ترقية مع كل مستوى. يتطور سلاحك إلى <b>الفأس</b> عند المستوى 4 ثم <b>القوس</b> عند المستوى 7. وفي كل خامس موجة ينتظرك الزعيم.</p>
+    <div class="cols">
+      <div><h3>💻 الحاسوب</h3><ul>
+        <li><kbd>W A S D</kbd> أو الأسهم: الحركة</li><li><kbd>الفأرة</kbd> التصويب، والزر الأيسر (مع الاستمرار) للهجوم</li>
+        <li><kbd>Space</kbd> / <kbd>Shift</kbd> / الزر الأيمن: اندفاع يحميك من الضرر</li><li><kbd>Q</kbd> انفجار الطاقة · <kbd>E</kbd> الشفاء</li>
+        <li><kbd>R</kbd> مطر الجحيم (يمتلئ بالقتل)</li><li><kbd>1 2 3</kbd> تبديل السلاح · <kbd>Esc</kbd> إيقاف · <kbd>M</kbd> كتم</li></ul></div>
+      <div><h3>📱 الهاتف</h3><ul><li>العصا في الجهة اليسرى للحركة</li><li>زر ⚔️ للهجوم مع تصويب تلقائي</li><li>💨 اندفاع · 💥 انفجار · ✨ شفاء · ☄️ مطر الجحيم · 🔄 تبديل السلاح</li></ul>
+      <h3>🎮 يد التحكم</h3><ul><li>العصا اليسرى حركة، اليمنى تصويب</li><li>RT هجوم · A اندفاع · Y انفجار · B شفاء · RB الجحيم</li></ul></div>
+    </div>
+    <p class="tip">نصيحة: الدوائر الحمراء على الأرض تحذير من ضربة قادمة. اندفع خارجها.</p>
+    <button class="btn main" data-go="back">رجوع</button>
+  </div>
+</section>
+
+<section id="settings" class="screen dim">
+  <div class="box">
+    <h2>الإعدادات</h2>
+    <label>جودة الرسومات<select id="s_quality"><option value="auto">تلقائية</option><option value="high">عالية</option><option value="medium">متوسطة</option><option value="low">منخفضة</option></select></label>
+    <label>الصعوبة<select id="s_diff"><option value="easy">سهل</option><option value="normal">عادي</option><option value="hard">أسطوري</option></select></label>
+    <label>صوت الموسيقى<input type="range" id="s_music" min="0" max="100"></label>
+    <label>صوت المؤثرات<input type="range" id="s_sfx" min="0" max="100"></label>
+    <label>أرقام الضرر<input type="checkbox" id="s_numbers"></label>
+    <label>اهتزاز الكاميرا<input type="checkbox" id="s_shake"></label>
+    <button class="btn main" data-go="back">رجوع</button>
+  </div>
+</section>
+
+<section id="pause" class="screen dim">
+  <div class="box">
+    <h2>إيقاف مؤقت</h2>
+    <button class="btn main" data-go="resume">متابعة القتال</button>
+    <button class="btn" data-go="how">طريقة اللعب</button>
+    <button class="btn" data-go="settings">الإعدادات</button>
+    <button class="btn" data-go="menu">القائمة الرئيسية</button>
+  </div>
+</section>
+
+<section id="levelup" class="screen dim">
+  <div class="lv">
+    <h2 id="lvTitle"></h2><p>اختر ترقية واحدة</p>
+    <div id="cards"></div>
+    <button class="btn small" id="reroll"></button>
+  </div>
+</section>
+
+<section id="over" class="screen dim">
+  <div class="box">
+    <h2 class="dead" dir="ltr">GAME OVER</h2>
+    <p id="record"></p>
+    <div id="stats"></div>
+    <button class="btn main" data-go="retry">إعادة اللعب</button>
+    <button class="btn" data-go="menu">القائمة الرئيسية</button>
+  </div>
+</section>
+
+<section id="fatal" class="screen"><div class="box"><h2>تعذر تشغيل الرسومات</h2><p>يحتاج المتصفح إلى دعم WebGL2. حدّث المتصفح أو فعّل تسريع العتاد.</p><p id="fatalMsg" dir="ltr"></p></div></section>
+
+<script src="js/math.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/models.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
